@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ShoppingBag, Heart, User } from 'lucide-react';
+import { ShoppingBag, Heart, User, LucideIcon } from 'lucide-react';
 import { FashionTab } from './FashionTab';
 import { ClosetTab } from './ClosetTab';
 import { AvatarTab } from './AvatarTab';
@@ -8,72 +8,78 @@ import { cn } from '@/lib/utils';
 
 type Tab = 'fashion' | 'closet' | 'avatar';
 
-export function BottomPanel() {
+const TABS: { id: Tab; label: string; Icon: LucideIcon }[] = [
+  { id: 'fashion', label: 'Fashion', Icon: ShoppingBag },
+  { id: 'closet',  label: 'Closet',  Icon: Heart },
+  { id: 'avatar',  label: 'Avatar',  Icon: User },
+];
+
+const PANEL_SPRING = { type: 'spring' as const, damping: 30, stiffness: 260, mass: 0.8 };
+
+export const BottomPanel = memo(function BottomPanel() {
   const [activeTab, setActiveTab] = useState<Tab>('fashion');
+  const activeIndex = TABS.findIndex((t) => t.id === activeTab);
 
   return (
-    <motion.div 
-      className="absolute bottom-0 left-0 right-0 h-[50vh] glass-panel rounded-t-3xl overflow-hidden flex flex-col z-30"
-      initial={{ y: "100%" }}
+    <motion.div
+      className="bottom-panel-container absolute bottom-0 left-0 right-0 glass rounded-t-3xl overflow-hidden flex flex-col z-30"
+      style={{ height: '50vh' }}
+      initial={{ y: '100%' }}
       animate={{ y: 0 }}
-      transition={{ type: "spring", damping: 25, stiffness: 200 }}
+      transition={PANEL_SPRING}
     >
-      {/* Drag Handle */}
-      <div className="w-full flex justify-center py-3 cursor-grab active:cursor-grabbing">
-        <div className="w-12 h-1.5 rounded-full bg-muted-foreground/30"></div>
+      {/* Drag handle */}
+      <div className="flex justify-center py-2.5 cursor-grab active:cursor-grabbing flex-shrink-0">
+        <div className="w-10 h-1 rounded-full bg-white/20" />
       </div>
 
-      {/* Tabs */}
-      <div className="flex justify-around px-4 mb-2">
-        <button
-          className={cn(
-            "flex flex-col items-center gap-1 py-2 px-4 rounded-xl transition-colors",
-            activeTab === 'fashion' ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"
-          )}
-          onClick={() => setActiveTab('fashion')}
-        >
-          <ShoppingBag size={20} className={activeTab === 'fashion' ? "fill-foreground" : ""} />
-          <span className="text-[10px] font-bold uppercase tracking-wider">Fashion</span>
-        </button>
-        <button
-          className={cn(
-            "flex flex-col items-center gap-1 py-2 px-4 rounded-xl transition-colors",
-            activeTab === 'closet' ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"
-          )}
-          onClick={() => setActiveTab('closet')}
-        >
-          <Heart size={20} className={activeTab === 'closet' ? "fill-foreground text-foreground" : ""} />
-          <span className="text-[10px] font-bold uppercase tracking-wider">Closet</span>
-        </button>
-        <button
-          className={cn(
-            "flex flex-col items-center gap-1 py-2 px-4 rounded-xl transition-colors",
-            activeTab === 'avatar' ? "text-foreground" : "text-muted-foreground hover:text-foreground/80"
-          )}
-          onClick={() => setActiveTab('avatar')}
-        >
-          <User size={20} className={activeTab === 'avatar' ? "fill-foreground" : ""} />
-          <span className="text-[10px] font-bold uppercase tracking-wider">Avatar</span>
-        </button>
+      {/* Tab bar */}
+      <div className="flex justify-around px-6 mb-1 flex-shrink-0">
+        {TABS.map(({ id, label, Icon }) => {
+          const active = activeTab === id;
+          return (
+            <button
+              key={id}
+              className={cn(
+                'flex flex-col items-center gap-1 py-1.5 px-5 rounded-xl transition-colors duration-150',
+                active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground/70'
+              )}
+              onClick={() => setActiveTab(id)}
+            >
+              <Icon size={19} className={active ? 'fill-foreground' : ''} />
+              <span className="text-[9px] font-black uppercase tracking-widest">{label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Sliding underline indicator */}
+      <div className="relative h-px bg-border flex-shrink-0 mx-4 mb-1">
+        <motion.div
+          className="absolute top-0 h-px bg-primary rounded-full"
+          style={{ width: '33.33%' }}
+          animate={{ left: `${activeIndex * 33.33}%` }}
+          transition={{ type: 'spring', damping: 35, stiffness: 400 }}
+        />
       </div>
 
       {/* Content */}
       <div className="flex-1 overflow-hidden relative">
-        <AnimatePresence mode="wait">
+        <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={activeTab}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.2 }}
             className="absolute inset-0"
+            initial={{ opacity: 0, x: 14 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -14 }}
+            transition={{ duration: 0.15, ease: 'easeOut' }}
           >
             {activeTab === 'fashion' && <FashionTab />}
-            {activeTab === 'closet' && <ClosetTab />}
-            {activeTab === 'avatar' && <AvatarTab />}
+            {activeTab === 'closet'  && <ClosetTab />}
+            {activeTab === 'avatar'  && <AvatarTab />}
           </motion.div>
         </AnimatePresence>
       </div>
     </motion.div>
   );
-}
+});

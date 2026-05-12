@@ -16,7 +16,7 @@ const u = (id: string) =>
 export const MOCK_CATALOG: ClothingItem[] = [
   // ─── MEN'S TOPS ───
   { id: 'm-top-01', brand: 'H&M', name: 'Slim Fit Crew-Neck Tee', price: 5500, category: 'tops', gender: 'men', color: '#ffffff', image: u('1618354691373-d851c5c3a990'), isNew: false },
-  { id: 'm-top-02', brand: 'Zara', name: 'Structured Oxford Shirt', price: 14500, category: 'tops', gender: 'men', color: '#dbeafe', image: u('1596755389378-c31d21fd1273') },
+  { id: 'm-top-02', brand: 'Zara', name: 'Structured Oxford Shirt', price: 14500, category: 'tops', gender: 'men', color: '#dbeafe', image: u('1620799140408-9bf9edc5d798') },
   { id: 'm-top-03', brand: 'Nike', name: 'Air Logo Graphic Tee', price: 22000, category: 'tops', gender: 'men', color: '#000000', image: u('1556821840-3a63f15732ce') },
   { id: 'm-top-04', brand: 'Adidas', name: 'Originals Trefoil Hoodie', price: 35000, category: 'tops', gender: 'men', color: '#1e3a5f', image: u('1607345366928-199ea26cfe3e') },
   { id: 'm-top-05', brand: 'Ralph Lauren', name: 'Classic Pique Polo', price: 65000, category: 'tops', gender: 'men', color: '#15803d', image: u('1630335041843-75a04ca524e3') },
