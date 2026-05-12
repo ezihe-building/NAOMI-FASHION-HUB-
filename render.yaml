@@ -2,15 +2,18 @@ services:
   - type: web
     name: naomi-fashion-hub
     runtime: static
-    buildCommand: npm install -g pnpm && pnpm install --frozen-lockfile && pnpm --filter @workspace/naomi-fashion-hub run build:prod
+    buildCommand: >
+      npm install -g pnpm &&
+      pnpm install &&
+      pnpm --filter @workspace/naomi-fashion-hub run build:prod
     staticPublishPath: ./artifacts/naomi-fashion-hub/dist/public
     headers:
-      - path: /*
-        name: Cache-Control
-        value: public, max-age=0, must-revalidate
       - path: /assets/*
         name: Cache-Control
         value: public, max-age=31536000, immutable
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate
     routes:
       - type: rewrite
         source: /*
@@ -19,4 +22,6 @@ services:
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
-        value: 24.0.0
+        value: "20.19.1"
+      - key: PNPM_VERSION
+        value: "9"

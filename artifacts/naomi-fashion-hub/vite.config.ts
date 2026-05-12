@@ -2,28 +2,25 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
-import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
-const rawPort = process.env.PORT;
+const isProd = process.env.NODE_ENV === "production";
 
-if (!rawPort) {
-  throw new Error(
-    "PORT environment variable is required but was not provided.",
-  );
-}
-
+// In production (Render build) PORT and BASE_PATH may be supplied differently.
+// Provide safe defaults so the config never throws during `vite build`.
+const rawPort = process.env.PORT ?? "3000";
 const port = Number(rawPort);
+const basePath = process.env.BASE_PATH ?? "/";
 
-if (Number.isNaN(port) || port <= 0) {
-  throw new Error(`Invalid PORT value: "${rawPort}"`);
-}
-
-const basePath = process.env.BASE_PATH;
-
-if (!basePath) {
-  throw new Error(
-    "BASE_PATH environment variable is required but was not provided.",
-  );
+if (!isProd) {
+  if (!process.env.PORT) {
+    throw new Error("PORT environment variable is required but was not provided.");
+  }
+  if (Number.isNaN(port) || port <= 0) {
+    throw new Error(`Invalid PORT value: "${rawPort}"`);
+  }
+  if (!process.env.BASE_PATH) {
+    throw new Error("BASE_PATH environment variable is required but was not provided.");
+  }
 }
 
 export default defineConfig({
@@ -31,18 +28,20 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    runtimeErrorOverlay(),
-    ...(process.env.NODE_ENV !== "production" &&
-    process.env.REPL_ID !== undefined
+    // Replit-only dev plugins — never load in production builds
+    ...(!isProd
       ? [
-          await import("@replit/vite-plugin-cartographer").then((m) =>
-            m.cartographer({
-              root: path.resolve(import.meta.dirname, ".."),
-            }),
-          ),
-          await import("@replit/vite-plugin-dev-banner").then((m) =>
-            m.devBanner(),
-          ),
+          (await import("@replit/vite-plugin-runtime-error-modal")).default(),
+          ...(process.env.REPL_ID !== undefined
+            ? [
+                await import("@replit/vite-plugin-cartographer").then((m) =>
+                  m.cartographer({ root: path.resolve(import.meta.dirname, "..") })
+                ),
+                await import("@replit/vite-plugin-dev-banner").then((m) =>
+                  m.devBanner()
+                ),
+              ]
+            : []),
         ]
       : []),
   ],
@@ -57,15 +56,25 @@ export default defineConfig({
   build: {
     outDir: path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
+    // Raise chunk warning threshold — the catalog is intentionally large
+    chunkSizeWarningLimit: 800,
+    rollupOptions: {
+      output: {
+        // Split vendor and app code for better caching
+        manualChunks: {
+          vendor: ["react", "react-dom"],
+          motion: ["framer-motion"],
+          ui: ["lucide-react", "wouter", "zustand"],
+        },
+      },
+    },
   },
   server: {
     port,
     strictPort: true,
     host: "0.0.0.0",
     allowedHosts: true,
-    fs: {
-      strict: true,
-    },
+    fs: { strict: true },
   },
   preview: {
     port,
